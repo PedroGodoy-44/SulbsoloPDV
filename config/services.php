@@ -9,8 +9,8 @@ return [
     |
     | This file is for storing the credentials for third party services such
     | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
+    | location for this type of information, allowing packages to have a
+    | conventional file to locate the various service credentials.
     |
     */
 
@@ -38,6 +38,17 @@ return [
         'endpoint' => env( 'OLLAMA_ENDPOINT', 'http://127.0.0.1:11434' ),
         'model' => env( 'OLLAMA_MODEL' ),
         'timeout' => env( 'OLLAMA_TIMEOUT', 120 ),
+    ],
+
+    'mais_delivery' => [
+        'endpoint' => env( 'MAIS_DELIVERY_ENDPOINT' ),
+        'access_token' => env( 'MAIS_DELIVERY_ACCESS_TOKEN' ),
+        'basic_auth' => env( 'MAIS_DELIVERY_BASIC_AUTH' ),
+        'sandbox' => env( 'MAIS_DELIVERY_SANDBOX', true ),
+        'company_id' => env( 'MAIS_DELIVERY_COMPANY_ID', 0 ),
+        'restaurant_id' => env( 'MAIS_DELIVERY_RESTAURANT_ID', 0 ),
+        'origin_id' => env( 'MAIS_DELIVERY_ORIGIN_ID', 11 ),
+        'timeout' => env( 'MAIS_DELIVERY_TIMEOUT', 15 ),
     ],
 
 ];

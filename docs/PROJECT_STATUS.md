@@ -51,9 +51,17 @@ O importador atual trabalha com SKU, estoque inicial, divergências, produto sem
 
 ### Integrações externas
 
-Ainda não implementadas no código.
+A integração do Mais Delivery foi iniciada em uma branch dedicada, restrita a sandbox/staging.
 
-Próxima integração: **Mais Delivery**.
+Primeiro incremento implementado:
+
+- configuração por variáveis de ambiente, sem credenciais versionadas;
+- client HTTP isolado com trava para `sandBox=true`;
+- operação 5 somente leitura para listar produtos;
+- comando `php artisan sulbsolo:mais-delivery:list-products`;
+- testes com HTTP fake e bloqueio de chamadas não simuladas.
+
+Ainda não foram implementados mapeamento, escrita de estoque, pedidos, webhooks ou produção.
 
 Mercado Livre e WhatsApp serão implementados depois da estabilização do primeiro canal.
 
@@ -139,4 +147,10 @@ O `AGENTS.md` da raiz aponta para esses documentos para que agentes/Codex receba
 
 ## Próximo passo técnico
 
-Iniciar a Fase 3 em staging: preparar configuração do Mais Delivery e implementar primeiro uma operação somente de leitura para listar produtos. Nenhuma escrita em produção deve ocorrer nesta etapa.
+Configurar no ambiente de staging o endpoint e as credenciais sandbox do Mais Delivery, limpar o cache de configuração e validar a operação 5 com:
+
+```bash
+php artisan sulbsolo:mais-delivery:list-products
+```
+
+Depois da validação da resposta real, definir e persistir o mapeamento `product_id ↔ idCardapio`. Nenhuma escrita em produção deve ocorrer nesta etapa.

@@ -1,382 +1,142 @@
 # Sul Bsolo PDV — Status do Projeto
 
-Última atualização: 13/08/2026
+Última atualização: 16/08/2026
 
 ## Objetivo
 
-Construir o sistema de PDV e estoque da Sul Bsolo utilizando o NexoPOS como base.
+Construir o PDV e o núcleo central de estoque da Sul Bsolo sobre o NexoPOS e, em seguida, integrar os canais externos:
 
-O sistema deverá futuramente centralizar vendas e estoque provenientes de:
+- balcão / NexoPOS;
+- Mais Delivery;
+- Mercado Livre;
+- WhatsApp.
 
-NexoPOS / balcão
-Mais Delivery
-Mercado Livre
-WhatsApp
+## Branch de trabalho
 
-A integração multicanal ainda não foi iniciada.
+Branch ativa do projeto: `sul-bsolo`.
 
----
+A `master` deve ser tratada como branch de release. Desenvolvimento diário e homologação não devem ocorrer diretamente nela.
 
-## Base utilizada
+## Estado atual
 
-Projeto base:
+### NexoPOS
 
-https://github.com/Blair2004/NexoPOS
+- instalado;
+- dashboard acessível;
+- banco conectado;
+- frontend compilado;
+- ambiente funcional na VPS;
+- timezone configurado para `America/Sao_Paulo` na VPS;
+- fluxo de estoque validado operacionalmente.
 
-O NexoPOS foi escolhido por já fornecer:
+### Estoque
 
-PDV
-cadastro de produtos
-estoque
-clientes
-fornecedores
-pedidos
-caixa
-relatórios
-usuários
-permissões
+O núcleo de estoque foi validado e pode ser considerado concluído para avançar à próxima fase.
 
-A estratégia atual é utilizar o NexoPOS como base do PDV e desenvolver as integrações externas separadamente.
+Existe um importador específico do projeto:
 
----
+```bash
+php artisan sulbsolo:import-products
+```
 
-## Ambiente de desenvolvimento
+Sem `--execute`, opera em dry-run.
 
-Sistema operacional:
+Para efetivar:
 
-Arch Linux x86_64
+```bash
+php artisan sulbsolo:import-products --execute
+```
 
-Diretório do projeto:
+O importador atual trabalha com SKU, estoque inicial, divergências, produto sem preço, unidade e histórico de movimentação usando os services do NexoPOS.
 
-/home/pedro/projetos/sul-bsolo-pdv
+### Integrações externas
 
-Versões utilizadas no primeiro setup:
+Ainda não implementadas no código.
 
-PHP 8.5.9
-Composer 2.10.2
-Node.js 26.5.0
-npm 12.0.1
-Docker 29.6.2
-MySQL 8.4
+Próxima integração: **Mais Delivery**.
 
-Observação:
+Mercado Livre e WhatsApp serão implementados depois da estabilização do primeiro canal.
 
-O NexoPOS declara Node.js 24.x como versão esperada.
+## Arquitetura definida
 
-O build com Node.js 26.5.0 funcionou, porém o ambiente deverá ser ajustado posteriormente para Node 24.
-
----
-
-## PHP
-
-Foram instalados:
-
-php
-composer
-php-gd
-
-As seguintes extensões estão habilitadas:
-
-gd
-iconv
-intl
-mysqli
-pdo_mysql
-
-Arquivo de configuração:
-
-/etc/php/php.ini
-
----
-
-## Banco de dados
-
-O MySQL está sendo executado através de Docker.
-
-Container:
-
-sul-bsolo-mysql
-
-Imagem:
-
-mysql:8.4
-
-Porta:
-
-3306
-
-Banco:
-
-nexopos
-
-As credenciais ficam exclusivamente no arquivo .env local.
-
-NÃO adicionar senhas neste repositório.
-
-O teste:
-
-mysqladmin ping
-
-retornou:
-
-mysqld is alive
-
----
-
-## Configuração Laravel
-
-O arquivo .env foi criado a partir de:
-
-.env.example
-
-Configuração utilizada:
-
-APP_NAME="Sul Bsolo PDV"
-APP_ENV=local
-APP_DEBUG=true
-APP_URL=http://127.0.0.1:8000
-
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=nexopos
-
-Usuário e senha não são documentados no Git.
-
----
-
-## Composer
-
-O comando:
-
-composer install
-
-foi executado com sucesso.
-
-Foram instaladas 167 dependências.
-
-O autoload foi criado:
-
-vendor/autoload.php
-
-Também foram executados corretamente:
-
-Laravel package discovery
-APP_KEY generation
-NexoPOS translation symlink
-NexoPOS module symlink
-
----
-
-## Frontend
-
-Foram executados:
-
-npm install
-npm run build
-
-O build Vite terminou corretamente.
-
-Foram transformados aproximadamente 2687 módulos.
-
-Existem avisos do npm referentes a vulnerabilidades em dependências.
-
-Não foi executado:
-
-npm audit fix
-
-Isso foi intencional para evitar alterações automáticas nas dependências antes de estabilizar o projeto.
-
----
-
-## NexoPOS
-
-O servidor Laravel foi iniciado com:
-
-php artisan serve --host=127.0.0.1 --port=8000
-
-URL local:
-
-http://127.0.0.1:8000
-
-O instalador do NexoPOS foi concluído.
-
-O painel administrativo foi aberto corretamente.
-
-Situação:
-
-NexoPOS operacional.
-
----
-
-## Estado atual da interface
-
-O painel está funcionando.
-
-O idioma já possui elementos em português.
-
-A moeda ainda aparece como USD.
-
-Ainda precisa configurar:
-
-BRL / R$
-timezone America/Sao_Paulo
-dados da Sul Bsolo
-formas de pagamento
-caixa
-categorias
-produtos
-
----
-
-## Próximo teste
-
-Cadastrar poucos produtos de teste.
-
-Exemplo:
-
-Heineken Long Neck
-Coca-Cola 2L
-Gelo 5kg
-
-Depois:
-
-dar entrada no estoque
-abrir o PDV
-realizar venda
-confirmar baixa automática de estoque
-cancelar venda
-confirmar estorno de estoque
-
-Somente depois desses testes será iniciada a integração externa.
-
----
-
-## Arquitetura prevista
+O NexoPOS é a fonte central de estoque nesta fase.
 
 Fluxo conceitual:
 
-NexoPOS
-   |
-   | eventos/API
-   v
-Integration Service
-   |
-   +-- Mais Delivery
-   |
-   +-- Mercado Livre
-   |
-   +-- WhatsApp
+```text
+NexoPOS / estoque central
+        |
+        v
+Integration Layer
+   |      |      |
+   v      v      v
+Mais   Mercado  WhatsApp
+Delivery Livre
+```
 
-As integrações não devem ficar fortemente acopladas ao código interno do NexoPOS.
+Integrações externas devem permanecer desacopladas do core sempre que possível.
 
-A definição final de qual componente será a fonte central de estoque ainda será tomada após os testes do modelo de estoque do NexoPOS.
+SKU interno é a identidade estável do produto. IDs externos, como `idCardapio` do Mais Delivery, devem ser persistidos em estruturas de mapeamento.
 
----
+## Separação de ambientes
 
-## Mais Delivery
+A partir desta fase, teste/staging e produção devem permanecer estritamente separados.
 
-A integração utilizará a API pública do Mais Delivery.
+Regras completas: `docs/ENVIRONMENTS.md`.
 
-Ainda não implementada.
+Resumo:
 
-Será necessário mapear:
+- bancos separados;
+- credenciais separadas;
+- filas/cache separados;
+- webhooks separados;
+- testes nunca escrevem em dados reais;
+- produção usa `APP_DEBUG=false`;
+- Mais Delivery em testes usa sandbox;
+- credenciais nunca são versionadas.
 
-SKU interno
-idCardapio Mais Delivery
-estoque
-preço
-situação do produto
-pedidos externos
+## Mais Delivery — próxima fase
 
-Pedidos externos deverão possuir mecanismo de idempotência para evitar pedidos duplicados.
+A implementação deve seguir esta ordem:
 
----
+1. configuração por ambiente;
+2. client HTTP isolado;
+3. listagem de produtos;
+4. mapeamento `product_id ↔ idCardapio`;
+5. sincronização de estoque em sandbox/staging;
+6. logs e retentativas;
+7. reconciliação;
+8. produção controlada;
+9. pedidos externos.
 
-## Mercado Livre
-
-Integração ainda não implementada.
-
-Será tratada como outro canal do Integration Service.
-
----
-
-## WhatsApp
-
-Integração ainda não implementada.
-
-O bot deverá consultar o estoque central antes de informar disponibilidade ou registrar pedidos.
-
----
+Documentação interna: `docs/MAIS_DELIVERY.md`.
 
 ## Segurança
 
 Nunca versionar:
 
-.env
-tokens
-senhas
-Access Token Mais Delivery
-credenciais Mercado Livre
-credenciais WhatsApp
-chaves privadas
+- `.env`;
+- tokens;
+- senhas;
+- Access Token Mais Delivery;
+- Basic Auth;
+- credenciais Mercado Livre;
+- credenciais WhatsApp;
+- chaves privadas.
 
-Credenciais deverão ficar em variáveis de ambiente ou solução equivalente.
+## Documentos de contexto
 
----
+Para continuar o projeto, ler:
 
-## Licença NexoPOS
+- `docs/CODEX_CONTEXT.md`;
+- `docs/ENVIRONMENTS.md`;
+- `docs/ARCHITECTURE.md`;
+- `docs/STOCK_MODEL.md`;
+- `docs/ROADMAP.md`;
+- `docs/MAIS_DELIVERY.md`.
 
-Existe uma inconsistência no projeto upstream:
+O `AGENTS.md` da raiz aponta para esses documentos para que agentes/Codex recebam o contexto do projeto antes de editar código.
 
-O arquivo LICENSE contém GPLv3.
+## Próximo passo técnico
 
-O composer.json declara MIT.
-
-Até que isso seja esclarecido, considerar o core NexoPOS como GPLv3.
-
-Nossa lógica comercial e integrações deverão permanecer desacopladas do core sempre que possível.
-
----
-
-## Pendências técnicas conhecidas
-
-Node.js atual é 26.5.0 enquanto o projeto declara Node 24.x.
-
-Existem alertas npm de dependências vulneráveis.
-
-O container MySQL atual ainda não utiliza volume Docker nomeado.
-
-O ambiente atual é desenvolvimento local.
-
-APP_DEBUG está habilitado e deverá ser desativado em produção.
-
-O banco ainda usa configuração simples de desenvolvimento.
-
----
-
-## Último estado confirmado
-
-NexoPOS instalado.
-
-Banco conectado.
-
-Frontend compilado.
-
-Dashboard acessível.
-
-Setup concluído.
-
-Primeira etapa encerrada com sucesso.
-
----
-
-## Próxima etapa
-
-Configuração brasileira do NexoPOS e validação completa do fluxo:
-
-produto -> estoque -> venda -> baixa de estoque -> cancelamento -> estorno.
-
-Depois disso:
-
-analisar internamente models, migrations, services, events e API do NexoPOS para iniciar a integração multicanal.
+Iniciar a Fase 3 em staging: preparar configuração do Mais Delivery e implementar primeiro uma operação somente de leitura para listar produtos. Nenhuma escrita em produção deve ocorrer nesta etapa.

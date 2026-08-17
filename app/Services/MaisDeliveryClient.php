@@ -50,6 +50,22 @@ final class MaisDeliveryClient
     }
 
     /**
+     * @param list<array{idCardapio: int|string, quantidade: int|float|string}> $products
+     */
+    public function updateStock( array $products ): void
+    {
+        $products = $this->normalizeStockUpdates( $products );
+
+        $this->request()->post(
+            $this->requiredString( 'endpoint' ),
+            [
+                ...$this->basePayload( 6 ),
+                'produtos' => $products,
+            ]
+        )->throw();
+    }
+
+    /**
      * @param list<array<string, mixed>> $products
      * @return list<array{
      *     dsNome: string,
@@ -227,6 +243,95 @@ final class MaisDeliveryClient
         }
 
         return (string) $active;
+    }
+
+    /**
+     * @param list<array<string, mixed>> $products
+     * @return list<array{idCardapio: int, quantidade: string}>
+     */
+    private function normalizeStockUpdates( array $products ): array
+    {
+        $productCount = count( $products );
+
+        if ( $productCount === 0 ) {
+            throw new InvalidArgumentException(
+                'Informe pelo menos um produto para atualizar o estoque.'
+            );
+        }
+
+        if ( $productCount > self::MAX_PRODUCT_BATCH_SIZE ) {
+            throw new InvalidArgumentException(
+                'O Mais Delivery aceita no máximo 500 produtos por lote.'
+            );
+        }
+
+        $normalizedProducts = [];
+
+        foreach ( array_values( $products ) as $index => $product ) {
+            if ( ! is_array( $product ) ) {
+                throw new InvalidArgumentException(
+                    sprintf(
+                        'O produto na posição %d deve ser um objeto.',
+                        $index + 1
+                    )
+                );
+            }
+
+            $externalId = $product['idCardapio'] ?? null;
+
+            if ( ! is_int( $externalId ) && ! is_string( $externalId ) ) {
+                throw new InvalidArgumentException(
+                    sprintf(
+                        'O campo idCardapio do produto %d é obrigatório.',
+                        $index + 1
+                    )
+                );
+            }
+
+            $externalId = trim( (string) $externalId );
+
+            if ( ! ctype_digit( $externalId ) || (int) $externalId <= 0 ) {
+                throw new InvalidArgumentException(
+                    sprintf(
+                        'O campo idCardapio do produto %d deve ser um número positivo.',
+                        $index + 1
+                    )
+                );
+            }
+
+            $quantity = $product['quantidade'] ?? null;
+
+            if (
+                ! is_int( $quantity )
+                && ! is_float( $quantity )
+                && ! is_string( $quantity )
+            ) {
+                throw new InvalidArgumentException(
+                    sprintf(
+                        'O campo quantidade do produto %d deve ser numérico.',
+                        $index + 1
+                    )
+                );
+            }
+
+            $quantity = trim( (string) $quantity );
+
+            if ( ! preg_match( '/^\d+(?:\.\d+)?$/D', $quantity ) ) {
+                throw new InvalidArgumentException(
+                    sprintf(
+                        'O campo quantidade do produto %d deve ser zero ou um número positivo.',
+                        $index + 1
+                    )
+                );
+            }
+
+            $normalizedProducts[] = [
+                'idCardapio' => (int) $externalId,
+                'quantidade' => $quantity,
+            ];
+        }
+
+        return $normalizedProducts;
     }
 
     private function request(): PendingRequest

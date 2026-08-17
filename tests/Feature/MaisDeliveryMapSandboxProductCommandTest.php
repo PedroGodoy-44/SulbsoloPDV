@@ -260,4 +260,3 @@ class MaisDeliveryMapSandboxProductCommandTest extends TestCase
         return 'SB-SANDBOX-SULBSOLO-0001';
     }
 }
-

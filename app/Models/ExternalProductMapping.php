@@ -41,4 +41,3 @@ final class ExternalProductMapping extends Model
         return $this->belongsTo( Product::class );
     }
 }
-

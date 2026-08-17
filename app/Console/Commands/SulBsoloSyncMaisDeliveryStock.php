@@ -236,4 +236,3 @@ final class SulBsoloSyncMaisDeliveryStock extends Command
         return $formatted === '' ? '0' : $formatted;
     }
 }
-

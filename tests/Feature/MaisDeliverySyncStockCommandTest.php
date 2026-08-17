@@ -301,4 +301,3 @@ class MaisDeliverySyncStockCommandTest extends TestCase
         }
     }
 }
-

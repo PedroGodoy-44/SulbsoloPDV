@@ -151,4 +151,3 @@ class ExternalProductMappingTest extends TestCase
         ] );
     }
 }
-

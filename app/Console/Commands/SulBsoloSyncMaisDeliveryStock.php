@@ -38,6 +38,7 @@ final class SulBsoloSyncMaisDeliveryStock extends Command
 
             $mapping = ExternalProductMapping::query()
                 ->where( 'channel', 'mais_delivery' )
+                ->where( 'environment', 'sandbox' )
                 ->where( 'product_id', $product->id )
                 ->first();
 
@@ -235,3 +236,4 @@ final class SulBsoloSyncMaisDeliveryStock extends Command
         return $formatted === '' ? '0' : $formatted;
     }
 }
+

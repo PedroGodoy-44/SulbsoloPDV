@@ -81,6 +81,7 @@ class MaisDeliveryMapSandboxProductCommandTest extends TestCase
 
         $this->assertSame( $productId, $mapping->product_id );
         $this->assertSame( 'mais_delivery', $mapping->channel );
+        $this->assertSame( 'sandbox', $mapping->environment );
         $this->assertSame( '900001', $mapping->external_id );
         $this->assertSame( 'SULBSOLO-0001', $mapping->external_sku );
         $this->assertSame(
@@ -220,6 +221,7 @@ class MaisDeliveryMapSandboxProductCommandTest extends TestCase
         ExternalProductMapping::query()->create( [
             'product_id' => $productId,
             'channel' => 'mais_delivery',
+            'environment' => 'sandbox',
             'external_id' => '900005',
             'external_sku' => 'SULBSOLO-0001',
             'metadata' => [
@@ -258,3 +260,4 @@ class MaisDeliveryMapSandboxProductCommandTest extends TestCase
         return 'SB-SANDBOX-SULBSOLO-0001';
     }
 }
+

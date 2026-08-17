@@ -18,6 +18,7 @@ class ExternalProductMappingFactory extends Factory
         return [
             'product_id' => Product::factory(),
             'channel' => 'mais_delivery',
+            'environment' => 'sandbox',
             'external_id' => (string) fake()
                 ->unique()
                 ->numberBetween( 1_000_000, 9_999_999 ),
@@ -29,3 +30,4 @@ class ExternalProductMappingFactory extends Factory
         ];
     }
 }
+

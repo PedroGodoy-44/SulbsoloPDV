@@ -47,6 +47,7 @@ class ExternalProductMappingTest extends TestCase
         $mapping = ExternalProductMapping::create( [
             'product_id' => $productId,
             'channel' => 'mais_delivery',
+            'environment' => 'sandbox',
             'external_id' => '2322865',
             'external_sku' => 'SULBSOLO-TEST-0001',
             'metadata' => [
@@ -74,6 +75,7 @@ class ExternalProductMappingTest extends TestCase
         ExternalProductMapping::create( [
             'product_id' => $productId,
             'channel' => 'mais_delivery',
+            'environment' => 'sandbox',
             'external_id' => '2322865',
         ] );
 
@@ -82,6 +84,7 @@ class ExternalProductMappingTest extends TestCase
         ExternalProductMapping::create( [
             'product_id' => $productId,
             'channel' => 'mais_delivery',
+            'environment' => 'sandbox',
             'external_id' => '2322867',
         ] );
     }
@@ -99,6 +102,7 @@ class ExternalProductMappingTest extends TestCase
         ExternalProductMapping::create( [
             'product_id' => $firstProductId,
             'channel' => 'mais_delivery',
+            'environment' => 'sandbox',
             'external_id' => '2322865',
         ] );
 
@@ -107,8 +111,33 @@ class ExternalProductMappingTest extends TestCase
         ExternalProductMapping::create( [
             'product_id' => $secondProductId,
             'channel' => 'mais_delivery',
+            'environment' => 'sandbox',
             'external_id' => '2322865',
         ] );
+    }
+
+    public function test_it_allows_the_same_product_and_external_id_in_different_environments(): void
+    {
+        $productId = $this->createProduct();
+
+        ExternalProductMapping::create( [
+            'product_id' => $productId,
+            'channel' => 'mais_delivery',
+            'environment' => 'sandbox',
+            'external_id' => '2322865',
+        ] );
+
+        ExternalProductMapping::create( [
+            'product_id' => $productId,
+            'channel' => 'mais_delivery',
+            'environment' => 'production',
+            'external_id' => '2322865',
+        ] );
+
+        $this->assertSame(
+            2,
+            ExternalProductMapping::query()->count()
+        );
     }
 
     private function createProduct(
@@ -122,3 +151,4 @@ class ExternalProductMappingTest extends TestCase
         ] );
     }
 }
+

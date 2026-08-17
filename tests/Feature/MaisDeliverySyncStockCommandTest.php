@@ -290,6 +290,7 @@ class MaisDeliverySyncStockCommandTest extends TestCase
             ExternalProductMapping::query()->create( [
                 'product_id' => 1,
                 'channel' => 'mais_delivery',
+                'environment' => 'sandbox',
                 'external_id' => '4757167',
                 'external_sku' => 'SULBSOLO-0001',
                 'metadata' => [
@@ -300,3 +301,4 @@ class MaisDeliverySyncStockCommandTest extends TestCase
         }
     }
 }
+

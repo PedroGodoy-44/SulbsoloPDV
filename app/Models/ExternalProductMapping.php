@@ -9,12 +9,19 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 final class ExternalProductMapping extends Model
 {
+    public const CHANNEL_MAIS_DELIVERY = 'mais_delivery';
+
+    public const ENVIRONMENT_SANDBOX = 'sandbox';
+
+    public const ENVIRONMENT_PRODUCTION = 'production';
+
     /** @use HasFactory<ExternalProductMappingFactory> */
     use HasFactory;
 
     protected $fillable = [
         'product_id',
         'channel',
+        'environment',
         'external_id',
         'external_sku',
         'metadata',
@@ -34,3 +41,4 @@ final class ExternalProductMapping extends Model
         return $this->belongsTo( Product::class );
     }
 }
+

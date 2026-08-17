@@ -33,6 +33,7 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
 
             $mapping = ExternalProductMapping::query()
                 ->where( 'channel', 'mais_delivery' )
+                ->where( 'environment', 'sandbox' )
                 ->where( 'product_id', $product->id )
                 ->first();
 
@@ -223,6 +224,7 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
 
         $conflict = ExternalProductMapping::query()
             ->where( 'channel', 'mais_delivery' )
+            ->where( 'environment', 'sandbox' )
             ->where( 'external_id', $externalId )
             ->first();
 
@@ -240,6 +242,7 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
         $mapping = ExternalProductMapping::query()->create( [
             'product_id' => $product->id,
             'channel' => 'mais_delivery',
+            'environment' => 'sandbox',
             'external_id' => $externalId,
             'external_sku' => $product->sku,
             'metadata' => [

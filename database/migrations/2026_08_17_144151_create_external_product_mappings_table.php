@@ -19,6 +19,7 @@ return new class extends Migration
                 ->constrained( 'nexopos_products' )
                 ->cascadeOnDelete();
             $table->string( 'channel', 50 );
+            $table->string( 'environment', 20 )->default( 'sandbox' );
             $table->string( 'external_id' );
             $table->string( 'external_sku' )->nullable();
             $table->json( 'metadata' )->nullable();
@@ -26,18 +27,18 @@ return new class extends Migration
             $table->timestamps();
 
             $table->unique(
-                ['channel', 'product_id'],
-                'external_mapping_channel_product_unique'
+                ['channel', 'environment', 'product_id'],
+                'external_mapping_channel_environment_product_unique'
             );
 
             $table->unique(
-                ['channel', 'external_id'],
-                'external_mapping_channel_external_unique'
+                ['channel', 'environment', 'external_id'],
+                'external_mapping_channel_environment_external_unique'
             );
 
             $table->index(
-                ['channel', 'external_sku'],
-                'external_mapping_channel_sku_index'
+                ['channel', 'environment', 'external_sku'],
+                'external_mapping_channel_environment_sku_index'
             );
         } );
     }
@@ -47,3 +48,4 @@ return new class extends Migration
         Schema::dropIfExists( 'external_product_mappings' );
     }
 };
+

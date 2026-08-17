@@ -246,7 +246,7 @@ final class MaisDeliveryClient
     }
 
     /**
-     * @param list<array<string, mixed>> $products
+     * @param  list<array<string, mixed>>                       $products
      * @return list<array{idCardapio: int, quantidade: string}>
      */
     private function normalizeStockUpdates( array $products ): array

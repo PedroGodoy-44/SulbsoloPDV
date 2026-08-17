@@ -198,7 +198,7 @@ final class SulBsoloSyncMaisDeliveryStock extends Command
     }
 
     /**
-     * @param array<string, mixed>|list<mixed> $response
+     * @param  array<string, mixed>|list<mixed> $response
      * @return array<string, mixed>|null
      */
     private function findExternalProduct(

@@ -140,6 +140,95 @@ class ExternalProductMappingTest extends TestCase
         );
     }
 
+    public function test_it_upgrades_legacy_mappings_to_environment_aware_constraints(): void
+    {
+        Schema::dropIfExists( 'external_product_mappings' );
+
+        Schema::create( 'external_product_mappings', function ( Blueprint $table ): void {
+            $table->id();
+            $table->foreignId( 'product_id' )
+                ->constrained( 'nexopos_products' )
+                ->cascadeOnDelete();
+            $table->string( 'channel', 50 );
+            $table->string( 'external_id' );
+            $table->string( 'external_sku' )->nullable();
+            $table->json( 'metadata' )->nullable();
+            $table->timestamp( 'last_synced_at' )->nullable();
+            $table->timestamps();
+
+            $table->unique(
+                ['channel', 'product_id'],
+                'external_mapping_channel_product_unique'
+            );
+            $table->unique(
+                ['channel', 'external_id'],
+                'external_mapping_channel_external_unique'
+            );
+            $table->index(
+                ['channel', 'external_sku'],
+                'external_mapping_channel_sku_index'
+            );
+        } );
+
+        $productId = $this->createProduct();
+
+        DB::table( 'external_product_mappings' )->insert( [
+            'product_id' => $productId,
+            'channel' => 'mais_delivery',
+            'external_id' => '2322865',
+            'external_sku' => 'SULBSOLO-TEST-0001',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ] );
+
+        $migration = require database_path(
+            'migrations/2026_08_17_163000_add_environment_to_external_product_mappings_table.php'
+        );
+
+        $migration->up();
+
+        $this->assertTrue(
+            Schema::hasColumn( 'external_product_mappings', 'environment' )
+        );
+        $this->assertSame(
+            'sandbox',
+            DB::table( 'external_product_mappings' )->value( 'environment' )
+        );
+
+        $indexNames = collect(
+            Schema::getIndexes( 'external_product_mappings' )
+        )->pluck( 'name' );
+
+        $this->assertContains(
+            'external_mapping_channel_environment_product_unique',
+            $indexNames
+        );
+        $this->assertContains(
+            'external_mapping_channel_environment_external_unique',
+            $indexNames
+        );
+        $this->assertContains(
+            'external_mapping_channel_environment_sku_index',
+            $indexNames
+        );
+        $this->assertNotContains(
+            'external_mapping_channel_product_unique',
+            $indexNames
+        );
+
+        ExternalProductMapping::create( [
+            'product_id' => $productId,
+            'channel' => 'mais_delivery',
+            'environment' => 'production',
+            'external_id' => '2322865',
+        ] );
+
+        $this->assertSame(
+            2,
+            ExternalProductMapping::query()->count()
+        );
+    }
+
     private function createProduct(
         string $sku = 'SULBSOLO-TEST-0001'
     ): int {

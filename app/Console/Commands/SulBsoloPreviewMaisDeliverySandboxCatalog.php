@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\ExternalProductMapping;
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LogicException;
@@ -163,7 +164,7 @@ final class SulBsoloPreviewMaisDeliverySandboxCatalog extends Command
         }
     }
 
-    private function catalogRows( int $limit ): \Illuminate\Support\Collection
+    private function catalogRows( int $limit ): Collection
     {
         return DB::table( 'nexopos_products as products' )
             ->join(
@@ -204,7 +205,7 @@ final class SulBsoloPreviewMaisDeliverySandboxCatalog extends Command
     }
 
     /**
-     * @param list<string> $duplicateNames
+     * @param  list<string> $duplicateNames
      * @return list<string>
      */
     private function validateProduct(

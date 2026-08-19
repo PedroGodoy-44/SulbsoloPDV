@@ -32,7 +32,19 @@ class MaisDeliveryMapSandboxProductCommandTest extends TestCase
         Http::preventStrayRequests();
 
         Schema::dropIfExists( 'external_product_mappings' );
+        Schema::dropIfExists( 'nexopos_products_unit_quantities' );
+        Schema::dropIfExists( 'nexopos_units' );
         Schema::dropIfExists( 'nexopos_products' );
+        Schema::dropIfExists( 'nexopos_products_categories' );
+
+        Schema::create(
+            'nexopos_products_categories',
+            function ( Blueprint $table ): void {
+                $table->id();
+                $table->string( 'name' );
+                $table->timestamps();
+            }
+        );
 
         Schema::create(
             'nexopos_products',
@@ -40,6 +52,31 @@ class MaisDeliveryMapSandboxProductCommandTest extends TestCase
                 $table->id();
                 $table->string( 'name' );
                 $table->string( 'sku' )->unique();
+                $table->text( 'description' )->nullable();
+                $table->string( 'status' );
+                $table->unsignedBigInteger( 'category_id' );
+                $table->timestamps();
+            }
+        );
+
+        Schema::create(
+            'nexopos_units',
+            function ( Blueprint $table ): void {
+                $table->id();
+                $table->string( 'identifier' );
+                $table->boolean( 'base_unit' );
+                $table->timestamps();
+            }
+        );
+
+        Schema::create(
+            'nexopos_products_unit_quantities',
+            function ( Blueprint $table ): void {
+                $table->id();
+                $table->unsignedBigInteger( 'product_id' );
+                $table->unsignedBigInteger( 'unit_id' );
+                $table->decimal( 'quantity', 15, 5 );
+                $table->decimal( 'sale_price_gross', 15, 5 );
                 $table->timestamps();
             }
         );
@@ -54,7 +91,10 @@ class MaisDeliveryMapSandboxProductCommandTest extends TestCase
     protected function tearDown(): void
     {
         Schema::dropIfExists( 'external_product_mappings' );
+        Schema::dropIfExists( 'nexopos_products_unit_quantities' );
+        Schema::dropIfExists( 'nexopos_units' );
         Schema::dropIfExists( 'nexopos_products' );
+        Schema::dropIfExists( 'nexopos_products_categories' );
 
         parent::tearDown();
     }
@@ -153,8 +193,10 @@ class MaisDeliveryMapSandboxProductCommandTest extends TestCase
             $product = $request->data()['produtos'][0];
 
             return $product['dsNome'] === $this->externalName()
-                && $product['vlItem'] === '0,01'
-                && $product['qtEstoque'] === '0'
+                && $product['dsCategoria'] === 'Chicletes'
+                && $product['dsDescricao'] === 'Produto de teste'
+                && $product['vlItem'] === '25,00'
+                && $product['qtEstoque'] === '6'
                 && $product['flgAtivo'] === '0';
         } );
     }
@@ -247,12 +289,40 @@ class MaisDeliveryMapSandboxProductCommandTest extends TestCase
 
     private function createProduct(): int
     {
-        return DB::table( 'nexopos_products' )->insertGetId( [
-            'name' => 'Produto local de teste',
-            'sku' => 'SULBSOLO-0001',
+        DB::table( 'nexopos_products_categories' )->insert( [
+            'id' => 1,
+            'name' => 'Chicletes',
             'created_at' => now(),
             'updated_at' => now(),
         ] );
+        DB::table( 'nexopos_units' )->insert( [
+            'id' => 1,
+            'identifier' => 'piece',
+            'base_unit' => true,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ] );
+
+        $productId = DB::table( 'nexopos_products' )->insertGetId( [
+            'name' => 'Produto local de teste',
+            'sku' => 'SULBSOLO-0001',
+            'description' => 'Produto de teste',
+            'status' => 'available',
+            'category_id' => 1,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ] );
+
+        DB::table( 'nexopos_products_unit_quantities' )->insert( [
+            'product_id' => $productId,
+            'unit_id' => 1,
+            'quantity' => 6,
+            'sale_price_gross' => 25,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ] );
+
+        return $productId;
     }
 
     private function externalName(): string

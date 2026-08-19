@@ -47,6 +47,12 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
                 return self::SUCCESS;
             }
 
+            $product->load( [
+                'category',
+                'unit_quantities.unit',
+            ] );
+            $catalogProduct = $this->catalogProduct( $product );
+
             $externalName = $this->externalName( $product );
 
             $matches = $this->findMatches(
@@ -66,7 +72,8 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
                 return $this->persistMapping(
                     $product,
                     $matches[0],
-                    $externalName
+                    $externalName,
+                    $catalogProduct
                 );
             }
 
@@ -94,22 +101,11 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
             }
 
             $this->warn(
-                'Será enviado um único cadastro inativo, com preço 0,01 e estoque zero.'
+                'Será enviado um único cadastro inativo com categoria, preço e estoque reais do PDV.'
             );
 
             $client->createProducts( [
-                [
-                    'dsNome' => $externalName,
-                    'dsCategoria' => 'INTEGRACAO SULBSOLO',
-                    'dsDescricao' => sprintf(
-                        'Teste de integração do produto local %s, ID %s. Não utilizar.',
-                        $product->sku,
-                        $product->id
-                    ),
-                    'vlItem' => '0,01',
-                    'qtEstoque' => '0',
-                    'flgAtivo' => '0',
-                ],
+                $catalogProduct,
             ] );
 
             $this->info(
@@ -136,7 +132,8 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
             return $this->persistMapping(
                 $product,
                 $matches[0],
-                $externalName
+                $externalName,
+                $catalogProduct
             );
         } catch ( Throwable $exception ) {
             $this->error( $exception->getMessage() );
@@ -185,6 +182,71 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
     }
 
     /**
+     * @return array{
+     *     dsNome: string,
+     *     dsCategoria: string,
+     *     dsDescricao: string,
+     *     vlItem: string,
+     *     qtEstoque: string,
+     *     flgAtivo: string
+     * }
+     */
+    private function catalogProduct( Product $product ): array
+    {
+        $category = trim( (string) $product->category?->name );
+        $unitQuantity = $product->unit_quantities->first(
+            static fn ( $quantity ): bool => (bool) $quantity->unit?->base_unit
+        );
+
+        if ( $category === '' ) {
+            throw new RuntimeException(
+                'O produto local precisa ter uma categoria antes do envio.'
+            );
+        }
+
+        if ( ! $unitQuantity ) {
+            throw new RuntimeException(
+                'O produto local precisa ter uma unidade-base antes do envio.'
+            );
+        }
+
+        $price = (float) $unitQuantity->sale_price_gross;
+        $quantity = (float) $unitQuantity->quantity;
+
+        if ( ! is_finite( $price ) || $price <= 0 ) {
+            throw new RuntimeException(
+                'O produto local precisa ter preço de venda positivo.'
+            );
+        }
+
+        if ( ! is_finite( $quantity ) || $quantity < 0 ) {
+            throw new RuntimeException(
+                'O produto local possui estoque inválido.'
+            );
+        }
+
+        return [
+            'dsNome' => $this->externalName( $product ),
+            'dsCategoria' => $category,
+            'dsDescricao' => trim( (string) $product->description )
+                ?: (string) $product->name,
+            'vlItem' => number_format( $price, 2, ',', '' ),
+            'qtEstoque' => $this->formatQuantity( $quantity ),
+            'flgAtivo' => '0',
+        ];
+    }
+
+    private function formatQuantity( float $quantity ): string
+    {
+        $formatted = rtrim(
+            rtrim( number_format( $quantity, 5, '.', '' ), '0' ),
+            '.'
+        );
+
+        return $formatted === '' ? '0' : $formatted;
+    }
+
+    /**
      * @param  array<string, mixed>|list<mixed> $response
      * @return list<array<string, mixed>>
      */
@@ -210,7 +272,8 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
     private function persistMapping(
         Product $product,
         array $externalProduct,
-        string $externalName
+        string $externalName,
+        array $catalogProduct
     ): int {
         $externalId = trim(
             (string) ( $externalProduct['idCardapio'] ?? '' )
@@ -249,6 +312,9 @@ final class SulBsoloMapMaisDeliverySandboxProduct extends Command
                 'sandbox' => true,
                 'external_name' => $externalName,
                 'matched_by' => 'exact_name',
+                'category' => $catalogProduct['dsCategoria'],
+                'last_price' => $catalogProduct['vlItem'],
+                'last_stock' => $catalogProduct['qtEstoque'],
             ],
         ] );
 

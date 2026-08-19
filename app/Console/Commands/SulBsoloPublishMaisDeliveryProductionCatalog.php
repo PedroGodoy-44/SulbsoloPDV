@@ -552,4 +552,3 @@ final class SulBsoloPublishMaisDeliveryProductionCatalog extends Command
         return $formatted === '' ? '0' : $formatted;
     }
 }
-

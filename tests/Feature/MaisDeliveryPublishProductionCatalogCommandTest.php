@@ -416,4 +416,3 @@ class MaisDeliveryPublishProductionCatalogCommandTest extends TestCase
         return 'Produto ' . (int) substr( $sku, -4 );
     }
 }
-

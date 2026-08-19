@@ -6,6 +6,7 @@ use App\Services\MaisDeliveryClient;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use LogicException;
+use RuntimeException;
 use Tests\TestCase;
 
 class MaisDeliveryProductionClientTest extends TestCase
@@ -98,6 +99,74 @@ class MaisDeliveryProductionClientTest extends TestCase
         }
 
         Http::assertNothingSent();
+    }
+
+    public function test_it_creates_active_products_in_production(): void
+    {
+        Http::fake( [
+            self::ENDPOINT => Http::response( '', 200 ),
+        ] );
+
+        app( MaisDeliveryClient::class )->createProductionProducts( [
+            [
+                'dsNome' => 'Produto em produção',
+                'dsCategoria' => 'Categoria',
+                'dsDescricao' => 'Descrição',
+                'vlItem' => '25,00',
+                'qtEstoque' => '6',
+                'flgAtivo' => '1',
+            ],
+        ] );
+
+        Http::assertSent( function ( Request $request ): bool {
+            return $request->hasHeader(
+                'Accesstoken',
+                'production-access-token'
+            )
+                && $request->hasHeader(
+                    'Authorization',
+                    'Basic production-basic-auth'
+                )
+                && $request->data() === [
+                    'nrOperacao' => 9,
+                    'sandBox' => false,
+                    'idEmpresaIntegrada' => 789,
+                    'idOrigem' => 11,
+                    'idRestaurante' => 987,
+                    'produtos' => [[
+                        'dsNome' => 'Produto em produção',
+                        'dsCategoria' => 'Categoria',
+                        'dsDescricao' => 'Descrição',
+                        'vlItem' => '25,00',
+                        'qtEstoque' => '6',
+                        'flgAtivo' => '1',
+                    ]],
+                ];
+        } );
+    }
+
+    public function test_it_rejects_a_production_business_error(): void
+    {
+        Http::fake( [
+            self::ENDPOINT => Http::response( [
+                'retorno' => 'NOK',
+                'mensagem' => 'Cadastro recusado.',
+            ] ),
+        ] );
+
+        $this->expectException( RuntimeException::class );
+        $this->expectExceptionMessage( 'Cadastro recusado.' );
+
+        app( MaisDeliveryClient::class )->createProductionProducts( [
+            [
+                'dsNome' => 'Produto em produção',
+                'dsCategoria' => 'Categoria',
+                'dsDescricao' => 'Descrição',
+                'vlItem' => '25,00',
+                'qtEstoque' => '6',
+                'flgAtivo' => '1',
+            ],
+        ] );
     }
 
     public function test_sandbox_methods_keep_using_sandbox_credentials(): void

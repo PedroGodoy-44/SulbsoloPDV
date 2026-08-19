@@ -336,7 +336,7 @@ final class SulBsoloPublishMaisDeliverySandboxCatalog extends Command
     }
 
     /**
-     * @param  array<string, mixed>|list<mixed> $response
+     * @param  array<string, mixed>|list<mixed>                                                                              $response
      * @return array{0: Collection<int, array{product: object, external: array<string, mixed>}>, 1: Collection<int, object>}
      */
     private function resolveProducts(
@@ -381,7 +381,7 @@ final class SulBsoloPublishMaisDeliverySandboxCatalog extends Command
     }
 
     /**
-     * @param  array<string, mixed>|list<mixed> $response
+     * @param  array<string, mixed>|list<mixed>      $response
      * @return Collection<int, array<string, mixed>>
      */
     private function externalProducts( array $response ): Collection

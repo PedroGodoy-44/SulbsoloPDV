@@ -144,7 +144,7 @@ final class SulBsoloReceiveProducts extends Command
     }
 
     /**
-     * @param array{batch_reference: string, items: list<array<string, mixed>>} $batch
+     * @param  array{batch_reference: string, items: list<array<string, mixed>>}             $batch
      * @return array{rows: list<array<int, string>>, received_quantity: float, pending: int}
      */
     private function preview( array $batch ): array
@@ -193,7 +193,7 @@ final class SulBsoloReceiveProducts extends Command
     }
 
     /**
-     * @param array{batch_reference: string, items: list<array<string, mixed>>} $batch
+     * @param  array{batch_reference: string, items: list<array<string, mixed>>} $batch
      * @return array{created: int, updated: int, skipped: int}
      */
     private function apply(

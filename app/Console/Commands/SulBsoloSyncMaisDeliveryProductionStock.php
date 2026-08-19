@@ -360,7 +360,7 @@ final class SulBsoloSyncMaisDeliveryProductionStock extends Command
     }
 
     /**
-     * @param  array<string, mixed>|list<mixed> $response
+     * @param  array<string, mixed>|list<mixed>                          $response
      * @return Collection<string, Collection<int, array<string, mixed>>>
      */
     private function externalProductsById( array $response ): Collection

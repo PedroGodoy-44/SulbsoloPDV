@@ -34,6 +34,27 @@ final class MaisDeliveryClient
     }
 
     /**
+     * @return array<string, mixed>|list<mixed>
+     */
+    public function listProductionProducts(): array
+    {
+        $response = $this->productionRequest()->post(
+            $this->requiredString( 'endpoint' ),
+            $this->basePayload( 5, false )
+        )->throw();
+
+        $products = $response->json();
+
+        if ( ! is_array( $products ) ) {
+            throw new RuntimeException(
+                'A resposta do Mais Delivery não contém JSON válido.'
+            );
+        }
+
+        return $products;
+    }
+
+    /**
      * @param list<array<string, mixed>> $products
      */
     public function createProducts( array $products ): void
@@ -357,17 +378,45 @@ final class MaisDeliveryClient
             );
     }
 
+    private function productionRequest(): PendingRequest
+    {
+        if ( ! (bool) config(
+            'services.mais_delivery.production_enabled',
+            false
+        ) ) {
+            throw new LogicException(
+                'O acesso ao Mais Delivery de produção não foi habilitado explicitamente.'
+            );
+        }
+
+        return Http::acceptJson()
+            ->asJson()
+            ->withHeaders( [
+                'Accesstoken' => $this->requiredString(
+                    'production_access_token'
+                ),
+                'Authorization' => 'Basic '
+                    . $this->requiredString( 'production_basic_auth' ),
+            ] )
+            ->connectTimeout( 5 )
+            ->timeout(
+                (int) config( 'services.mais_delivery.timeout', 15 )
+            );
+    }
+
     /**
      * @return array{
      *     nrOperacao: int,
-     *     sandBox: true,
+     *     sandBox: bool,
      *     idEmpresaIntegrada: int,
      *     idOrigem: 11,
      *     idRestaurante: int
      * }
      */
-    private function basePayload( int $operation ): array
-    {
+    private function basePayload(
+        int $operation,
+        bool $sandbox = true
+    ): array {
         $originId = (int) config(
             'services.mais_delivery.origin_id',
             11
@@ -379,15 +428,17 @@ final class MaisDeliveryClient
             );
         }
 
+        $prefix = $sandbox ? '' : 'production_';
+
         return [
             'nrOperacao' => $operation,
-            'sandBox' => true,
+            'sandBox' => $sandbox,
             'idEmpresaIntegrada' => $this->requiredPositiveInteger(
-                'company_id'
+                $prefix . 'company_id'
             ),
             'idOrigem' => 11,
             'idRestaurante' => $this->requiredPositiveInteger(
-                'restaurant_id'
+                $prefix . 'restaurant_id'
             ),
         ];
     }

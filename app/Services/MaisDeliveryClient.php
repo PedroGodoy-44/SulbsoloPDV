@@ -71,6 +71,38 @@ final class MaisDeliveryClient
     }
 
     /**
+     * @param list<array<string, mixed>> $products
+     */
+    public function createProductionProducts( array $products ): void
+    {
+        $products = $this->normalizeCreateProducts( $products );
+
+        $response = $this->productionRequest()->post(
+            $this->requiredString( 'endpoint' ),
+            [
+                ...$this->basePayload( 9, false ),
+                'produtos' => $products,
+            ]
+        )->throw();
+
+        if ( trim( $response->body() ) === '' ) {
+            return;
+        }
+
+        $payload = $response->json();
+
+        if (
+            is_array( $payload )
+            && strtoupper( (string) ( $payload['retorno'] ?? '' ) ) === 'NOK'
+        ) {
+            throw new RuntimeException(
+                trim( (string) ( $payload['mensagem'] ?? '' ) )
+                    ?: 'O Mais Delivery recusou o cadastro em produção.'
+            );
+        }
+    }
+
+    /**
      * @param list<array{idCardapio: int|string, quantidade: int|float|string}> $products
      */
     public function updateStock( array $products ): void

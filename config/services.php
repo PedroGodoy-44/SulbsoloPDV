@@ -49,6 +49,24 @@ return [
         'restaurant_id' => env( 'MAIS_DELIVERY_RESTAURANT_ID', 0 ),
         'origin_id' => env( 'MAIS_DELIVERY_ORIGIN_ID', 11 ),
         'timeout' => env( 'MAIS_DELIVERY_TIMEOUT', 15 ),
+        'production_enabled' => env(
+            'MAIS_DELIVERY_PRODUCTION_ENABLED',
+            false
+        ),
+        'production_access_token' => env(
+            'MAIS_DELIVERY_PRODUCTION_ACCESS_TOKEN'
+        ),
+        'production_basic_auth' => env(
+            'MAIS_DELIVERY_PRODUCTION_BASIC_AUTH'
+        ),
+        'production_company_id' => env(
+            'MAIS_DELIVERY_PRODUCTION_COMPANY_ID',
+            0
+        ),
+        'production_restaurant_id' => env(
+            'MAIS_DELIVERY_PRODUCTION_RESTAURANT_ID',
+            0
+        ),
     ],
 
 ];

@@ -67,6 +67,10 @@ return [
             'MAIS_DELIVERY_PRODUCTION_RESTAURANT_ID',
             0
         ),
+        'production_stock_sync_enabled' => env(
+            'MAIS_DELIVERY_PRODUCTION_STOCK_SYNC_ENABLED',
+            false
+        ),
     ],
 
 ];

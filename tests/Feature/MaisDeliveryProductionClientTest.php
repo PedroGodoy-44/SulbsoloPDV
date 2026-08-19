@@ -1,0 +1,121 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Services\MaisDeliveryClient;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use LogicException;
+use Tests\TestCase;
+
+class MaisDeliveryProductionClientTest extends TestCase
+{
+    private const ENDPOINT = 'https://mais-delivery.test/api';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set( 'services.mais_delivery', [
+            'endpoint' => self::ENDPOINT,
+            'access_token' => 'sandbox-access-token',
+            'basic_auth' => 'sandbox-basic-auth',
+            'sandbox' => true,
+            'company_id' => 123,
+            'restaurant_id' => 456,
+            'origin_id' => 11,
+            'timeout' => 15,
+            'production_enabled' => true,
+            'production_access_token' => 'production-access-token',
+            'production_basic_auth' => 'production-basic-auth',
+            'production_company_id' => 789,
+            'production_restaurant_id' => 987,
+        ] );
+
+        Http::preventStrayRequests();
+    }
+
+    public function test_it_lists_production_products_with_separate_credentials(): void
+    {
+        $expected = [
+            [
+                'idCardapio' => '900001',
+                'dsNome' => 'Produto em produção',
+            ],
+        ];
+
+        Http::fake( [
+            self::ENDPOINT => Http::response( $expected ),
+        ] );
+
+        $products = app(
+            MaisDeliveryClient::class
+        )->listProductionProducts();
+
+        $this->assertSame( $expected, $products );
+
+        Http::assertSent( function ( Request $request ): bool {
+            return $request->url() === self::ENDPOINT
+                && $request->method() === 'POST'
+                && $request->hasHeader(
+                    'Accesstoken',
+                    'production-access-token'
+                )
+                && $request->hasHeader(
+                    'Authorization',
+                    'Basic production-basic-auth'
+                )
+                && $request->data() === [
+                    'nrOperacao' => 5,
+                    'sandBox' => false,
+                    'idEmpresaIntegrada' => 789,
+                    'idOrigem' => 11,
+                    'idRestaurante' => 987,
+                ];
+        } );
+    }
+
+    public function test_it_refuses_production_without_explicit_enablement(): void
+    {
+        config()->set(
+            'services.mais_delivery.production_enabled',
+            false
+        );
+
+        try {
+            app(
+                MaisDeliveryClient::class
+            )->listProductionProducts();
+
+            $this->fail(
+                'O cliente deveria exigir habilitação explícita da produção.'
+            );
+        } catch ( LogicException $exception ) {
+            $this->assertStringContainsString(
+                'não foi habilitado explicitamente',
+                $exception->getMessage()
+            );
+        }
+
+        Http::assertNothingSent();
+    }
+
+    public function test_sandbox_methods_keep_using_sandbox_credentials(): void
+    {
+        Http::fake( [
+            self::ENDPOINT => Http::response( [] ),
+        ] );
+
+        app( MaisDeliveryClient::class )->listProducts();
+
+        Http::assertSent( function ( Request $request ): bool {
+            return $request->hasHeader(
+                'Accesstoken',
+                'sandbox-access-token'
+            )
+                && $request->data()['sandBox'] === true
+                && $request->data()['idEmpresaIntegrada'] === 123
+                && $request->data()['idRestaurante'] === 456;
+        } );
+    }
+}

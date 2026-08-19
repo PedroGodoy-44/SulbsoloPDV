@@ -1,6 +1,6 @@
 # Sul Bsolo PDV — Status do Projeto
 
-Última atualização: 16/08/2026
+Última atualização: 17/08/2026
 
 ## Objetivo
 
@@ -51,9 +51,21 @@ O importador atual trabalha com SKU, estoque inicial, divergências, produto sem
 
 ### Integrações externas
 
-Ainda não implementadas no código.
+A integração do Mais Delivery está em desenvolvimento na branch `feature/mais-delivery-staging`, restrita a sandbox/staging.
 
-Próxima integração: **Mais Delivery**.
+Implementado até o momento:
+
+- configuração por variáveis de ambiente, sem credenciais versionadas;
+- client HTTP isolado com trava para `sandBox=true`;
+- operação 5 para listar produtos;
+- operação 9 para cadastro controlado de produtos inativos no sandbox;
+- operação 6 para atualização e verificação de estoque no sandbox;
+- mapeamento persistente `product_id ↔ idCardapio`, separado por ambiente;
+- comandos com dry-run e confirmação explícita para operações de escrita;
+- prévia local do catálogo real, sem chamada de escrita à API;
+- testes com HTTP fake e bloqueio de chamadas não simuladas.
+
+Pedidos, webhooks, filas, reconciliação automática e produção ainda não foram implementados.
 
 Mercado Livre e WhatsApp serão implementados depois da estabilização do primeiro canal.
 
@@ -95,19 +107,24 @@ Resumo:
 - Mais Delivery em testes usa sandbox;
 - credenciais nunca são versionadas.
 
-## Mais Delivery — próxima fase
+## Mais Delivery — estado da fase
 
-A implementação deve seguir esta ordem:
+Etapas concluídas em sandbox/staging:
 
 1. configuração por ambiente;
 2. client HTTP isolado;
 3. listagem de produtos;
 4. mapeamento `product_id ↔ idCardapio`;
-5. sincronização de estoque em sandbox/staging;
-6. logs e retentativas;
-7. reconciliação;
-8. produção controlada;
-9. pedidos externos.
+5. sincronização manual e verificada de estoque;
+6. prévia local do catálogo real.
+
+Próximas etapas:
+
+1. logs estruturados e retentativas controladas;
+2. reconciliação automática;
+3. preparação e validação do catálogo completo no sandbox;
+4. produção controlada;
+5. pedidos externos.
 
 Documentação interna: `docs/MAIS_DELIVERY.md`.
 
@@ -139,4 +156,10 @@ O `AGENTS.md` da raiz aponta para esses documentos para que agentes/Codex receba
 
 ## Próximo passo técnico
 
-Iniciar a Fase 3 em staging: preparar configuração do Mais Delivery e implementar primeiro uma operação somente de leitura para listar produtos. Nenhuma escrita em produção deve ocorrer nesta etapa.
+Concluir a revisão do PR da integração e executar, na VM, apenas a prévia de leitura do catálogo real:
+
+```bash
+php artisan sulbsolo:mais-delivery:preview-sandbox-catalog
+```
+
+A prévia deve confirmar os 79 produtos disponíveis, com preço, categoria e estoque válidos. Depois disso, preparar o envio completo ao sandbox em lotes controlados, mantendo a produção bloqueada. Nenhuma escrita em produção deve ocorrer nesta etapa.

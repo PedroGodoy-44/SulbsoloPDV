@@ -169,6 +169,38 @@ class MaisDeliveryProductionClientTest extends TestCase
         ] );
     }
 
+    public function test_it_updates_production_stock(): void
+    {
+        Http::fake( [
+            self::ENDPOINT => Http::response( '', 200 ),
+        ] );
+
+        app( MaisDeliveryClient::class )->updateProductionStock( [
+            [
+                'idCardapio' => '4760001',
+                'quantidade' => '6',
+            ],
+        ] );
+
+        Http::assertSent( function ( Request $request ): bool {
+            return $request->hasHeader(
+                'Accesstoken',
+                'production-access-token'
+            )
+                && $request->data() === [
+                    'nrOperacao' => 6,
+                    'sandBox' => false,
+                    'idEmpresaIntegrada' => 789,
+                    'idOrigem' => 11,
+                    'idRestaurante' => 987,
+                    'produtos' => [[
+                        'idCardapio' => 4760001,
+                        'quantidade' => '6',
+                    ]],
+                ];
+        } );
+    }
+
     public function test_sandbox_methods_keep_using_sandbox_credentials(): void
     {
         Http::fake( [

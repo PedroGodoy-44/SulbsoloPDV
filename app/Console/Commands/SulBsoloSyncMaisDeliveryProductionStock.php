@@ -18,7 +18,8 @@ final class SulBsoloSyncMaisDeliveryProductionStock extends Command
 
     protected $signature = 'sulbsolo:mais-delivery:sync-production-stock
         {product? : ID, SKU ou "all" para todos os produtos mapeados}
-        {--execute : Envia e verifica os saldos na produção}';
+        {--execute : Envia e verifica os saldos na produção}
+        {--scheduled : Execução automática sem confirmação interativa}';
 
     protected $description = 'Compara e envia em lote o estoque das unidades-base para a produção';
 
@@ -26,6 +27,7 @@ final class SulBsoloSyncMaisDeliveryProductionStock extends Command
     {
         try {
             $this->assertProductionEnabled();
+            $this->assertScheduledExecutionIsAllowed();
 
             $reference = trim( (string) ( $this->argument( 'product' ) ?? 'all' ) );
             $products = $this->catalogRows( $reference );
@@ -58,10 +60,12 @@ final class SulBsoloSyncMaisDeliveryProductionStock extends Command
                 ] )
                 ->all();
 
-            $this->table(
-                ['ID', 'SKU', 'Produto', 'Unidade', 'idCardapio', 'Saldo', 'Ação'],
-                $rows
-            );
+            if ( ! $this->option( 'scheduled' ) ) {
+                $this->table(
+                    ['ID', 'SKU', 'Produto', 'Unidade', 'idCardapio', 'Saldo', 'Ação'],
+                    $rows
+                );
+            }
 
             $this->info( sprintf(
                 'Estoque preparado: %d produtos mapeados para produção.',
@@ -79,10 +83,13 @@ final class SulBsoloSyncMaisDeliveryProductionStock extends Command
                 return self::SUCCESS;
             }
 
-            if ( ! $this->confirm( sprintf(
-                'Enviar e verificar o estoque de %d produtos na produção?',
-                $products->count()
-            ) ) ) {
+            if (
+                ! $this->option( 'scheduled' )
+                && ! $this->confirm( sprintf(
+                    'Enviar e verificar o estoque de %d produtos na produção?',
+                    $products->count()
+                ) )
+            ) {
                 $this->warn(
                     'Operação cancelada. Nenhum estoque foi alterado.'
                 );
@@ -215,6 +222,28 @@ final class SulBsoloSyncMaisDeliveryProductionStock extends Command
         }
     }
 
+    private function assertScheduledExecutionIsAllowed(): void
+    {
+        if ( ! $this->option( 'scheduled' ) ) {
+            return;
+        }
+
+        if ( ! $this->option( 'execute' ) ) {
+            throw new LogicException(
+                'A opção --scheduled exige também a opção --execute.'
+            );
+        }
+
+        if ( ! (bool) config(
+            'services.mais_delivery.production_stock_sync_enabled',
+            false
+        ) ) {
+            throw new LogicException(
+                'A sincronização automática de estoque em produção não foi habilitada.'
+            );
+        }
+    }
+
     private function catalogRows( string $reference ): Collection
     {
         $query = DB::table( 'nexopos_products as products' )
@@ -331,7 +360,7 @@ final class SulBsoloSyncMaisDeliveryProductionStock extends Command
     }
 
     /**
-     * @param  array<string, mixed>|list<mixed>                          $response
+     * @param  array<string, mixed>|list<mixed> $response
      * @return Collection<string, Collection<int, array<string, mixed>>>
      */
     private function externalProductsById( array $response ): Collection

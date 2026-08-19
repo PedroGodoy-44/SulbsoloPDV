@@ -32,6 +32,7 @@ class MaisDeliverySyncProductionStockCommandTest extends TestCase
             'production_basic_auth' => 'production-basic-auth',
             'production_company_id' => 789,
             'production_restaurant_id' => 987,
+            'production_stock_sync_enabled' => true,
         ] );
 
         Http::preventStrayRequests();
@@ -250,6 +251,56 @@ class MaisDeliverySyncProductionStockCommandTest extends TestCase
 
         $this->artisan(
             'sulbsolo:mais-delivery:sync-production-stock'
+        )->assertFailed();
+
+        Http::assertNothingSent();
+    }
+
+    public function test_scheduled_execution_skips_the_confirmation(): void
+    {
+        $this->createFixture();
+
+        Http::fake( [
+            self::ENDPOINT => Http::sequence()
+                ->push( '', 200 )
+                ->push( [[
+                    'idCardapio' => '4760001',
+                    'qtEstoque' => '6',
+                ]], 200 ),
+        ] );
+
+        $this->artisan(
+            'sulbsolo:mais-delivery:sync-production-stock',
+            [
+                'product' => 'all',
+                '--execute' => true,
+                '--scheduled' => true,
+            ]
+        )->assertSuccessful();
+
+        $this->assertNotNull(
+            ExternalProductMapping::query()->firstOrFail()->last_synced_at
+        );
+    }
+
+    public function test_scheduled_execution_requires_the_feature_flag(): void
+    {
+        $this->createFixture();
+
+        config()->set(
+            'services.mais_delivery.production_stock_sync_enabled',
+            false
+        );
+
+        Http::fake();
+
+        $this->artisan(
+            'sulbsolo:mais-delivery:sync-production-stock',
+            [
+                'product' => 'all',
+                '--execute' => true,
+                '--scheduled' => true,
+            ]
         )->assertFailed();
 
         Http::assertNothingSent();

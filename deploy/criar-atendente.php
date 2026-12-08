@@ -24,6 +24,8 @@ $app->make( Illuminate\Contracts\Console\Kernel::class )->bootstrap();
 const PERMISSOES = [
     // Entrar e ver o próprio perfil
     'read.dashboard', 'manage.profile', 'nexopos.see.profile-widget',
+    // Ver o cardápio no PDV (somente leitura)
+    'nexopos.read.categories', 'nexopos.read.products', 'nexopos.read.products-units',
     // Vender: criar pedido, receber, consultar e ajustar pedidos em aberto
     'nexopos.create.orders', 'nexopos.read.orders', 'nexopos.update.orders', 'nexopos.make-payment.orders',
     'nexopos.pos.delete-order-product',

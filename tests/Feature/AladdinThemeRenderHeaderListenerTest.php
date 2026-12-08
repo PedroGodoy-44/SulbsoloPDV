@@ -21,6 +21,7 @@ class AladdinThemeRenderHeaderListenerTest extends TestCase
         $css = file_get_contents( public_path( 'aladdin/tema.css' ) );
 
         $this->assertStringContainsString( 'html[data-theme="light"]', $css );
+        $this->assertStringContainsString( 'html.light', $css );
         $this->assertStringContainsString( '--color-primary', $css );
         $this->assertStringNotContainsString( ':root', $css );
     }

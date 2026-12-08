@@ -3,9 +3,11 @@
  * Vinho #920001 · Dourado #FAB65F · Terracota #C35A35 · Creme #FFF8EC
  *
  * Só sobrescreve variáveis (tokens) do tema; não precisa recompilar o front.
- * O seletor html[data-theme="light"] vence as variáveis do @theme do Tailwind.
+ * O seletor vence as variáveis do @theme do Tailwind. O painel marca o tema com
+ * data-theme="light"; o layout do PDV (dashboard-blank) usa class="light".
  */
-html[data-theme="light"] {
+html[data-theme="light"],
+html.light {
     /* Marca */
     --aladdin-vinho: #920001;
     --aladdin-vinho-escuro: #6e0001;
@@ -84,12 +86,14 @@ html[data-theme="light"] {
 }
 
 /* Fundo geral creme */
-html[data-theme="light"] body {
+html[data-theme="light"] body,
+html.light body {
     background-color: var(--aladdin-creme);
 }
 
 /* Logo no menu lateral: centralizada e sem esticar */
-html[data-theme="light"] .logo img {
+html[data-theme="light"] .logo img,
+html.light .logo img {
     max-height: 110px;
     width: auto;
     object-fit: contain;

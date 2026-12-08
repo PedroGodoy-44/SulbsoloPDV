@@ -23,13 +23,14 @@ www() { sudo -u www-data -H "$@"; }
 passo() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 
 passo "Pacotes do sistema"
-export DEBIAN_FRONTEND=noninteractive
+export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
+APT_OPTS=(-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold)
 apt-get update -q
-apt-get upgrade -yq
-apt-get install -yq nginx mariadb-server git unzip curl cron rclone \
+apt-get upgrade -yq "${APT_OPTS[@]}"
+apt-get install -yq "${APT_OPTS[@]}" nginx mariadb-server git unzip curl cron rclone \
   php$PHPV-fpm php$PHPV-cli php$PHPV-mysql php$PHPV-mbstring php$PHPV-xml \
   php$PHPV-curl php$PHPV-zip php$PHPV-gd php$PHPV-bcmath php$PHPV-intl \
-  iptables-persistent
+  ufw
 
 if ! command -v composer >/dev/null; then
   passo "Composer"
@@ -69,14 +70,14 @@ opcache.revalidate_freq=10
 INI
 phpenmod -v $PHPV aladdin-opcache
 
-passo "Firewall da VM (portas 80/443)"
-# A imagem Ubuntu da Oracle vem com iptables bloqueando tudo menos o 22.
-# Lembre: também é preciso liberar 80/443 na Security List da VCN no painel.
-for p in 80 443; do
-  iptables -C INPUT -p tcp --dport $p -j ACCEPT 2>/dev/null \
-    || iptables -I INPUT 1 -p tcp --dport $p -j ACCEPT
-done
-netfilter-persistent save >/dev/null
+passo "Firewall (ufw: só 22, 80 e 443)"
+# Na Oracle também é preciso liberar 80/443 na Security List da VCN no painel.
+ufw default deny incoming >/dev/null
+ufw default allow outgoing >/dev/null
+ufw allow 22/tcp >/dev/null
+ufw allow 80/tcp >/dev/null
+ufw allow 443/tcp >/dev/null
+ufw --force enable
 
 passo "Banco de dados"
 SENHA_DB_ARQ=/root/.aladdin-db-senha

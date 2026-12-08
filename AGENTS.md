@@ -1,3 +1,28 @@
+# Sul Bsolo Project Context
+
+Before any implementation work, read these files in order:
+
+1. `docs/CODEX_CONTEXT.md`
+2. `docs/PROJECT_STATUS.md`
+3. `docs/ENVIRONMENTS.md`
+4. `docs/ARCHITECTURE.md`
+5. `docs/STOCK_MODEL.md`
+6. `docs/ROADMAP.md`
+7. `docs/MAIS_DELIVERY.md` when touching Mais Delivery.
+
+Project-specific rules override generic implementation convenience:
+
+- Work on `sul-bsolo` unless the user explicitly requests another branch.
+- Treat `master` as release/production-oriented, not as the daily development branch.
+- NexoPOS is the current source of truth for stock.
+- Keep external integrations decoupled from the NexoPOS core whenever possible.
+- SKU is the stable internal product identity; external IDs belong in mapping structures.
+- External orders must be idempotent.
+- Test/staging and production must use separate databases, credentials, queues, webhooks, and external-account resources.
+- If the target environment is not explicit, assume staging/test and do not perform destructive or production-writing actions.
+- Never hardcode or commit production credentials, access tokens, Basic Auth, `.env`, passwords, or private keys.
+- Mais Delivery work must start in sandbox and only move to production after staging validation.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 

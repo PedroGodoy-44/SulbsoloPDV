@@ -263,7 +263,7 @@ export class POS {
         });
 
         this.initialQueue.push(() => new Promise((resolve, reject) => {
-            nsHttpClient.get(`/api/users/permissions/` ).subscribe({
+            nsHttpClient.get(`/api/user/permissions` ).subscribe({
                 next: (response: any) => {
                     this._userPermissions.next(response);
                     resolve( response );

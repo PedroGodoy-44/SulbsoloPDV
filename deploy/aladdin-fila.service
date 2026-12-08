@@ -1,0 +1,14 @@
+[Unit]
+Description=PDV Aladdin - worker da fila (NFC-e, e-mails, jobs)
+After=network.target mariadb.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=__APP__
+ExecStart=/usr/bin/php artisan queue:work --sleep=3 --tries=3 --max-time=3600
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

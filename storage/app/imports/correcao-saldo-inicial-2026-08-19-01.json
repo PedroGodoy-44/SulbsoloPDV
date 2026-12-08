@@ -1,0 +1,7 @@
+{
+    "batch_reference": "correcao-saldo-inicial-2026-08-19-01",
+    "items": [
+        {"name":"MANSÃO MAROMBA WHISKY","category":"Drinks Alcoólicos","description":"Drink alcoólico Mansão Maromba Whisky","barcode":"04700","box_barcode":null,"price":24.99,"received_quantity":18},
+        {"name":"ENERGÉTICO BOB 473 ML","category":"Energéticos","description":"Energético BOB 473 ml","barcode":"06746","box_barcode":null,"price":14.99,"received_quantity":6}
+    ]
+}

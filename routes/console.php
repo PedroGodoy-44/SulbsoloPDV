@@ -48,6 +48,20 @@ if ( Helper::installed() ) {
      */
     Schedule::call( fn() => ns()->setLastCronActivity() )->everyMinute();
 
+    if ( config(
+        'services.mais_delivery.production_stock_sync_enabled',
+        false
+    ) ) {
+        Schedule::command(
+            'sulbsolo:mais-delivery:sync-production-stock all --execute --scheduled'
+        )
+            ->everyFiveMinutes()
+            ->withoutOverlapping( 10 )
+            ->appendOutputTo(
+                storage_path( 'logs/mais-delivery-stock-sync.log' )
+            );
+    }
+
     /**
      * This will check every minutes if the symbolic link is
      * broken to the storage folder.

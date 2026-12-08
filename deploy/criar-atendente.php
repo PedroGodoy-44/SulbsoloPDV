@@ -30,7 +30,7 @@ const PERMISSOES = [
     'nexopos.create.orders', 'nexopos.read.orders', 'nexopos.update.orders', 'nexopos.make-payment.orders',
     'nexopos.pos.delete-order-product',
     // Clientes (nome, telefone e endereço da entrega)
-    'nexopos.create.customers', 'nexopos.read.customers', 'nexopos.update.customers',
+    'nexopos.create.customers', 'nexopos.read.customers', 'nexopos.update.customers', 'nexopos.read.customers-groups',
     // Abrir/fechar o caixa
     'nexopos.read.registers', 'nexopos.use.registers',
     // Carrinho: observação (borda, meio a meio), tipo de pedido, tirar item, segurar pedido

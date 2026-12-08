@@ -1,0 +1,96 @@
+/*
+ * Tema Pizzaria Aladdin — cores da logo sobre o tema "light" do NexoPOS.
+ * Vinho #920001 · Dourado #FAB65F · Terracota #C35A35 · Creme #FFF8EC
+ *
+ * Só sobrescreve variáveis (tokens) do tema; não precisa recompilar o front.
+ * O seletor html[data-theme="light"] vence as variáveis do @theme do Tailwind.
+ */
+html[data-theme="light"] {
+    /* Marca */
+    --aladdin-vinho: #920001;
+    --aladdin-vinho-escuro: #6e0001;
+    --aladdin-vinho-profundo: #520000;
+    --aladdin-dourado: #fab65f;
+    --aladdin-dourado-claro: #fde3bd;
+    --aladdin-terracota: #c35a35;
+    --aladdin-creme: #fff8ec;
+    --aladdin-creme-escuro: #f5e6cc;
+
+    /* Texto */
+    --color-typography: #3b0a05;
+    --color-fontcolor: #4a1a12;
+    --color-fontcolor-soft: #8a5a4a;
+    --color-fontcolor-hard: #7a4a3a;
+
+    /* Menu lateral */
+    --color-aside-background: var(--aladdin-vinho-escuro);
+    --color-aside-color: var(--aladdin-creme);
+    --color-aside-menu-background: var(--aladdin-vinho-escuro);
+    --color-aside-menu-background-hover: var(--aladdin-vinho);
+    --color-aside-submenu-background: var(--aladdin-vinho-profundo);
+    --color-aside-submenu-background-hover: var(--aladdin-vinho);
+
+    /* Superfícies */
+    --color-surface: var(--aladdin-creme-escuro);
+    --color-surface-soft: #faeedb;
+    --color-surface-hard: var(--aladdin-creme);
+    --color-popup-surface: var(--aladdin-creme);
+    --color-box-background: #fffdf8;
+    --color-box-edge: #ead3b0;
+    --color-box-elevation-background: var(--aladdin-creme);
+    --color-box-elevation-edge: #ead3b0;
+    --color-box-elevation-hover: var(--aladdin-dourado-claro);
+
+    /* Botões e campos */
+    --color-button-hover: var(--aladdin-dourado-claro);
+    --color-button-active: var(--aladdin-dourado);
+    --color-input-background: #fbf1e1;
+    --color-input-edge: #d9b98c;
+    --color-input-button: var(--aladdin-creme);
+    --color-input-button-hover: var(--aladdin-dourado-claro);
+    --color-input-button-active: var(--aladdin-dourado);
+    --color-crud-button-edge: #ead3b0;
+    --color-crud-input-background: var(--aladdin-creme-escuro);
+    --color-pos-button-edge: #ead3b0;
+
+    /* Teclado numérico do PDV */
+    --color-numpad-background: var(--aladdin-creme-escuro);
+    --color-numpad-typography: var(--aladdin-vinho-profundo);
+    --color-numpad-edge: #ead3b0;
+    --color-numpad-hover: var(--aladdin-dourado-claro);
+    --color-numpad-hover-edge: var(--aladdin-dourado);
+
+    /* Abas, tabelas e menus flutuantes */
+    --color-tab-active: #fffdf8;
+    --color-tab-active-border: #ead3b0;
+    --color-tab-inactive: var(--aladdin-creme-escuro);
+    --color-tab-table-th: var(--aladdin-creme-escuro);
+    --color-tab-table-th-edge: #ead3b0;
+    --color-table-th: var(--aladdin-creme-escuro);
+    --color-table-th-edge: #ead3b0;
+    --color-floating-menu: #fffdf8;
+    --color-floating-menu-hover: var(--aladdin-creme);
+    --color-floating-menu-selected: var(--aladdin-dourado-claro);
+    --color-floating-menu-edge: #ead3b0;
+
+    /* Cor principal (botões de ação, destaques) */
+    --color-primary: var(--aladdin-vinho);
+    --color-secondary: var(--aladdin-vinho-escuro);
+    --color-tertiary: var(--aladdin-vinho-profundo);
+
+    /* Rolagem */
+    --color-scroll-thumb: var(--aladdin-terracota);
+    --color-scroll-popup-thumb: var(--aladdin-terracota);
+}
+
+/* Fundo geral creme */
+html[data-theme="light"] body {
+    background-color: var(--aladdin-creme);
+}
+
+/* Logo no menu lateral: centralizada e sem esticar */
+html[data-theme="light"] .logo img {
+    max-height: 110px;
+    width: auto;
+    object-fit: contain;
+}

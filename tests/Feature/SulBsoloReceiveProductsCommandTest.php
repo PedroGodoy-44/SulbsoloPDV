@@ -136,7 +136,7 @@ class SulBsoloReceiveProductsCommandTest extends TestCase
         );
 
         $migration = require database_path(
-            'migrations/2026_08_19_160000_create_sulbsolo_product_receipts_table.php'
+            'migrations/create/2026_08_19_160000_create_sulbsolo_product_receipts_table.php'
         );
         $migration->up();
     }

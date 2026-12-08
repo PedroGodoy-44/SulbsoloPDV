@@ -247,7 +247,7 @@ class MaisDeliverySyncStockCommandTest extends TestCase
         } );
 
         $migration = require database_path(
-            'migrations/2026_08_17_144151_create_external_product_mappings_table.php'
+            'migrations/create/2026_08_17_144151_create_external_product_mappings_table.php'
         );
 
         $migration->up();

@@ -13,13 +13,16 @@ www() { sudo -u www-data -H "$@"; }
 www php artisan down --retry=30 || true
 trap 'www php artisan up' EXIT
 
-# O build roda na VM e regrava public/build (que é versionado): descarta antes do pull.
+# public/build é versionado: por padrão usa o que veio do repositório (não compila na VM).
+# BUILD_FRONT=1 compila aqui — precisa de Node 24 e ~1,4 GB de RAM livre.
 www git checkout -- public/build
 www git pull --ff-only
 
 www composer install --no-dev --optimize-autoloader --no-interaction
-www npm ci --no-audit --no-fund
-www npm run build
+if [ "${BUILD_FRONT:-0}" = 1 ]; then
+  www npm ci --no-audit --no-fund
+  www npm run build
+fi
 www php artisan migrate --force
 www php artisan optimize:clear
 www php artisan config:cache

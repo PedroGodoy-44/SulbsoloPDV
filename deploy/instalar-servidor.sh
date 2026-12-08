@@ -14,6 +14,9 @@ APP=/var/www/aladdin
 DB=aladdin
 PHPV=8.3
 NODEV=24
+# 0 = usa o public/build que já vem no repositório (recomendado em VPS de 2 GB:
+# o build do Vite chega a ~1,4 GB de RAM). 1 = compila o front na VM.
+BUILD_FRONT="${BUILD_FRONT:-0}"
 
 [ "$(id -u)" = 0 ] || { echo "Rode com sudo."; exit 1; }
 www() { sudo -u www-data -H "$@"; }
@@ -33,11 +36,38 @@ if ! command -v composer >/dev/null; then
   curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 fi
 
-if ! node -v 2>/dev/null | grep -q "^v$NODEV\."; then
+if [ "$BUILD_FRONT" = 1 ] && ! node -v 2>/dev/null | grep -q "^v$NODEV\."; then
   passo "Node $NODEV (o package.json exige $NODEV.x)"
   curl -fsSL https://deb.nodesource.com/setup_$NODEV.x | bash -
   apt-get install -yq nodejs
 fi
+
+if [ "$(swapon --show --noheadings | wc -l)" = 0 ]; then
+  passo "Swap de 2 GB (segurança contra falta de memória)"
+  fallocate -l 2G /swapfile && chmod 600 /swapfile && mkswap /swapfile >/dev/null && swapon /swapfile
+  grep -q '^/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+  sysctl -q vm.swappiness=10; echo 'vm.swappiness=10' > /etc/sysctl.d/90-aladdin.conf
+fi
+
+passo "Ajuste de memória (MariaDB e PHP-FPM para 2 GB)"
+cat > /etc/mysql/mariadb.conf.d/60-aladdin.cnf <<'CNF'
+[mysqld]
+innodb_buffer_pool_size = 256M
+innodb_log_file_size    = 64M
+max_connections         = 40
+performance_schema      = OFF
+CNF
+systemctl restart mariadb
+POOL=/etc/php/$PHPV/fpm/pool.d/www.conf
+sed -i -e 's/^pm = .*/pm = ondemand/' -e 's/^pm.max_children = .*/pm.max_children = 6/' \
+  -e 's/^;\?pm.process_idle_timeout = .*/pm.process_idle_timeout = 30s/' \
+  -e 's/^;\?pm.max_requests = .*/pm.max_requests = 500/' "$POOL"
+cat > /etc/php/$PHPV/mods-available/aladdin-opcache.ini <<'INI'
+opcache.memory_consumption=128
+opcache.max_accelerated_files=20000
+opcache.revalidate_freq=10
+INI
+phpenmod -v $PHPV aladdin-opcache
 
 passo "Firewall da VM (portas 80/443)"
 # A imagem Ubuntu da Oracle vem com iptables bloqueando tudo menos o 22.
@@ -108,8 +138,10 @@ fi
 
 passo "Dependências e build"
 www composer install --no-dev --optimize-autoloader --no-interaction
-www npm ci --no-audit --no-fund
-www npm run build
+if [ "$BUILD_FRONT" = 1 ]; then
+  www npm ci --no-audit --no-fund
+  www npm run build
+fi
 grep -q '^APP_KEY=base64' .env || www php artisan key:generate --force
 www php artisan storage:link 2>/dev/null || true
 

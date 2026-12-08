@@ -4,7 +4,7 @@ Tudo roda **na VM** (Ubuntu 24.04), nunca no PC de desenvolvimento.
 
 | Arquivo | Para quê |
 |---|---|
-| `instalar-servidor.sh` | Instalação completa: pacotes, Node 24, MariaDB, clone, `.env`, build, nginx, fila, cron, backup, HTTPS |
+| `instalar-servidor.sh` | Instalação completa sem Docker: pacotes, MariaDB, swap, ajuste p/ 2 GB, clone, `.env`, nginx, fila, cron, backup, HTTPS |
 | `atualizar.sh` | Publica a versão nova do branch `pizzaria-aladdin` (faz backup antes) |
 | `backup-aladdin.sh` | Backup diário 03:00 — banco + `storage/app` + `.env`, 14 dias, cópia no Google Drive via rclone |
 | `testar-restauracao.sh` | Restaura o último backup num banco temporário e confere |
@@ -51,3 +51,6 @@ sudo bash /var/www/aladdin/deploy/atualizar.sh
 - `QUEUE_CONNECTION=database`: a emissão de NFC-e roda no worker, sem travar o caixa.
 - `modules/*` está no `.gitignore`. O módulo de NFC-e precisa de uma exceção
   (`!modules/NfceAladdin`) para ir para o repositório.
+- O front (`public/build`) é versionado e **não é compilado na VM** por padrão: o build do
+  Vite chega a ~1,4 GB de RAM. Depois de mexer em `resources/ts`/`resources/css`, rode
+  `npm run build` no PC e commite o `public/build`. Para compilar na VM: `BUILD_FRONT=1`.
